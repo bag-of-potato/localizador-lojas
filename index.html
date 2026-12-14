@@ -1,812 +1,105 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
-
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#1a5bbf">
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
-  <link rel="manifest" href="manifest.json">
-  <title>Localizador de Loja</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: #f0f0f0;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 24px 16px;
-    }
-
-    .app {
-      width: 100%;
-      max-width: 420px;
-      background: #fff;
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 2px 16px rgba(0, 0, 0, 0.10);
-      margin-bottom: 24px;
-    }
-
-    .header {
-      background: #1a5bbf;
-      padding: 18px 20px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-height: 62px;
-    }
-
-    .header h1 {
-      font-size: 18px;
-      font-weight: 700;
-      color: #fff;
-      flex: 1;
-      text-align: center;
-    }
-
-    .back-btn {
-      background: rgba(255, 255, 255, 0.15);
-      border: none;
-      color: #fff;
-      cursor: pointer;
-      font-size: 13px;
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-family: inherit;
-    }
-
-    .screen {
-      display: none;
-      padding: 24px 20px;
-    }
-
-    .screen.active {
-      display: block;
-    }
-
-    .hero {
-      text-align: center;
-      padding: 20px 0 24px;
-    }
-
-    .hero-title {
-      font-size: 22px;
-      font-weight: 700;
-      color: #1a5bbf;
-      margin-bottom: 6px;
-    }
-
-    .hero p {
-      font-size: 13px;
-      color: #888;
-    }
-
-    .search-label {
-      font-size: 13px;
-      font-weight: 500;
-      color: #222;
-      margin-bottom: 8px;
-      display: block;
-    }
-
-    .cidade-select {
-      flex: 1;
-      border: 1px solid #ddd;
-      border-radius: 8px;
-      padding: 14px 36px 14px 14px;
-      font-size: 16px;
-      font-family: inherit;
-      color: #222;
-      background: #f0f0f0;
-      outline: none;
-      transition: border-color 0.15s;
-      margin-bottom: 6px;
-      appearance: none;
-      -webkit-appearance: none;
-      -moz-appearance: none;
-      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' stroke='%231a5bbf' stroke-width='2' fill='none'/></svg>");
-      background-repeat: no-repeat;
-      background-position: right 14px center;
-    }
-
-    .search-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-
-    .search-input {
-      flex: 1;
-      border: 1px solid #ddd;
-      border-radius: 8px;
-      padding: 11px 14px;
-      font-size: 16px;
-      font-family: inherit;
-      color: #222;
-      background: #f0f0f0;
-      outline: none;
-      transition: border-color 0.15s;
-    }
-
-    .search-input:focus {
-      border-color: #1a5bbf;
-      background: #fff;
-    }
-
-    .search-btn {
-      background: #1a5bbf;
-      margin-bottom: 6px;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 11px 20px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-      transition: opacity 0.15s;
-    }
-
-    .search-btn:active {
-      opacity: 0.8;
-    }
-
-    .search-hint {
-      font-size: 12px;
-      color: #aaa;
-      margin-top: 4px;
-    }
-
-    .error-msg {
-      font-size: 13px;
-      color: #c0392b;
-      margin-top: 10px;
-      display: none;
-      padding: 10px 12px;
-      background: #fdecea;
-      border-radius: 8px;
-    }
-
-    .loading-msg {
-      font-size: 13px;
-      color: #1a5bbf;
-      margin-top: 10px;
-      padding: 10px 12px;
-      background: #eef4fd;
-      border-radius: 8px;
-    }
-
-    .result-label {
-      font-size: 13px;
-      font-weight: 500;
-      color: #888;
-      margin-bottom: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .store-card {
-      background: #f0f0f0;
-      border: 1px solid #e3e3e3;
-      border-radius: 10px;
-      padding: 16px;
-    }
-
-    .resultado-busca {
-      margin-bottom: 16px;
-    }
-
-    .resultado-busca:last-child {
-      margin-bottom: 0;
-    }
-
-    .store-id {
-      font-size: 15px;
-      color: #696868;
-      margin-bottom: 2px;
-    }
-
-    .store-name {
-      font-size: 18px;
-      font-weight: 700;
-      color: #1a5bbf;
-      margin-bottom: 14px;
-    }
-
-    .info-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-    }
-
-    .info-icon {
-      font-size: 18px;
-      flex-shrink: 0;
-      line-height: 1.4;
-    }
-
-    .info-text {
-      font-size: 14px;
-      color: #333;
-      flex: 1 1 140px;
-      min-width: 0;
-      word-break: break-word;
-      line-height: 1.4;
-    }
-
-    .copy-btn {
-      background: #fff;
-      border: 1px solid #1a5bbf;
-      border-radius: 6px;
-      padding: 6px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      color: #1a5bbf;
-      font-family: inherit;
-      white-space: nowrap;
-      transition: all 0.15s;
-      flex-shrink: 0;
-    }
-
-    .copy-btn:active {
-      opacity: 0.7;
-    }
-
-    .copy-btn.copied {
-      color: #fff;
-      background: #27ae60;
-      border-color: #27ae60;
-    }
-
-    .divider {
-      border: none;
-      border-top: 1px solid #e0e0e0;
-      margin: 16px 0;
-    }
-
-    .nav-btn {
-      width: 100%;
-      padding: 13px;
-      border-radius: 10px;
-      border: none;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      margin-bottom: 8px;
-      transition: opacity 0.15s;
-      text-decoration: none;
-    }
-
-    .nav-btn:last-child {
-      margin-bottom: 0;
-    }
-
-    .nav-btn:active {
-      opacity: 0.8;
-    }
-
-    .nav-maps {
-      background: #1a5bbf;
-      color: #fff;
-    }
-
-    .nav-waze {
-      background: #33ccff;
-      color: #1a3a5c;
-    }
-
-    .disclaimer {
-      text-align: center;
-      font-size: 11px;
-      color: #aaa;
-      padding: 12px 20px 18px;
-      line-height: 1.5;
-      border-top: 1px solid #eee;
-    }
-
-    @media (max-width: 360px) {
-      body {
-        padding: 12px 8px;
-      }
-
-      .screen {
-        padding: 20px 16px;
-      }
-
-      .header {
-        padding: 16px;
-      }
-
-      .store-card {
-        padding: 14px;
-      }
-
-      .nav-btn {
-        font-size: 13px;
-        padding: 12px;
-      }
-    }
-  </style>
-</head>
-
-<body>
-
-  <div class="app">
-
-    <div class="header" id="main-header">
-      <h1>Localizador de loja</h1>
-    </div>
-
-    <!-- TELA 1: busca -->
-    <div class="screen active" id="screen-search">
-      <div class="hero">
-        <p class="hero-title">Farmácias São João</p>
-        <p>Encontre qualquer loja de Porto Alegre pelo ID</p>
-      </div>
-
-      <label class="search-label" for="id-input">Encontre uma loja pelo ID</label>
-      <select class="cidade-select" id="cidade-select">
-        <option value="Porto Alegre">Porto Alegre</option>
-        <option value="Canoas">Canoas</option>
-      </select>
-      <button class="search-btn" onclick="obterLocalizacao()">Encontrar loja mais próxima</button>
-      <div class="search-row">
-        <input class="search-input" id="id-input" type="text" placeholder="Digite o ID da loja" inputmode="text" />
-
-        <button class="search-btn" onclick="buscar()">Buscar</button>
-      </div>
-      <p class="search-hint">Ex: 52</p>
-      <p class="loading-msg" id="loading-msg">⏳ Carregando dados das lojas...</p>
-      <p class="error-msg" id="error-msg">❌ Loja não encontrada. Verifique o ID e tente novamente.</p>
-    </div>
-  </div>
-  <div class="app">
-    <div class="screen" id="screen-multiple-results">
-      <p class="result-label">Lojas encontradas</p>
-      <div id="resultados-container"></div>
-    </div>
-    <!-- TELA 2: resultado -->
-    <div class="screen" id="screen-result">
-      <p class="result-label">Resultado da busca</p>
-      <div class="store-card">
-        <p class="store-id" id="res-id"></p>
-        <p class="store-name" id="res-name"></p>
-
-        <div class="info-row">
-          <span class="info-icon">📍</span>
-          <span class="info-text" id="res-addr"></span>
-          <button class="copy-btn" id="copy-addr-btn" type="button">copiar</button>
-        </div>
-
-        <div class="info-row">
-          <span class="info-icon">📞</span>
-          <span class="info-text" id="res-tel"></span>
-          <button class="copy-btn" id="copy-tel-btn" type="button">copiar</button>
-        </div>
-
-        <hr class="divider">
-
-        <a class="nav-btn nav-maps" id="btn-maps" href="#" target="_blank" rel="noopener">
-          🗺️ Abrir no Google Maps
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1769aa" />
+    <meta name="description" content="Localize filiais por identificador, endereço ou proximidade." />
+    <link rel="manifest" href="/localizador-lojas/manifest.json" />
+    <link rel="apple-touch-icon" href="/localizador-lojas/assets/apple-touch-icon.png" />
+    <title>Localizador de Lojas</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <a class="brand" href="/localizador-lojas/" aria-label="Localizador de Lojas">
+          <span class="brand-mark">L</span>
+          <span>Localizador de Lojas</span>
         </a>
-        <a class="nav-btn nav-waze" id="btn-waze" href="#" target="_blank" rel="noopener">
-          🚗 Abrir no Waze
-        </a>
-      </div>
-    </div>
-  </div>
+        <button id="theme-toggle" class="icon-button" type="button" aria-label="Alternar tema" title="Alternar tema">
+          <span id="theme-icon" aria-hidden="true">◐</span>
+        </button>
+      </header>
 
-  <p class="disclaimer">
-    Ferramenta não-oficial, criada para uso não comercial.
-    Sem vínculo com as Farmácias São João. Dados consultados a partir do site oficial da empresa.
-  </p>
+      <main class="page-shell">
+        <section class="intro">
+          <p class="eyebrow">FARMÁCIAS SÃO JOÃO</p>
+          <h1>Encontre uma filial</h1>
+          <p class="subtitle">Pesquise pelo identificador, nome do bairro ou endereço.</p>
+        </section>
 
-
-
-  <script>
-    window.addEventListener('load', function(event){
-      if('serviceWorker' in navigator){
-        navigator.serviceWorker.register('SW.js')
-          .then(function(reg) { console.log('SW registrado com sucesso!', reg); })
-          .catch(function(erro) { console.error('Erro ao registrar SW:', erro); })
-      } 
-    });
-
-    const CACHE_KEY = 'ultimaPosicao';
-    const CACHE_VALIDADE = 5 * 60 * 1000; // 5 min
-
-    function obterPosicaoCache() {
-      const raw = localStorage.getItem(CACHE_KEY);
-      if (!raw) return null;
-      const cache = JSON.parse(raw);
-      const expirado = Date.now() - cache.timestamp > CACHE_VALIDADE;
-      return expirado ? null : cache.coords;
-    }
-
-    function salvarPosicaoCache(coords) {
-      localStorage.setItem(CACHE_KEY, JSON.stringify({ coords, timestamp: Date.now() }));
-    }
-
-        function processarPosicao(userLat, userLng) {
-      const cidadeAtual = document.getElementById('cidade-select').value;
-      const lojasCidade = lojas[cidadeAtual];
-
-      let lojaMaisProx = null;
-      let idMaisProx = null;
-      let MenorDist = Infinity;
-
-      for (const id in lojasCidade) {
-        const loja = lojasCidade[id];
-        if (loja.lat && loja.lng) {
-          const dist = calculaDist(userLat, userLng, loja.lat, loja.lng);
-          if (dist < MenorDist) {
-            MenorDist = dist;
-            lojaMaisProx = loja;
-            idMaisProx = id;
-          }
-        }
-      }
-
-      if (!lojaMaisProx) return;
-
-      const id = idMaisProx;
-      const loja = lojaMaisProx;
-
-      document.getElementById('screen-result').classList.remove('active');
-      document.getElementById('screen-multiple-results').classList.remove('active');
-
-      const nome = loja.nome || 'Nome não informado';
-      const end = loja.end || 'Endereço não informado';
-      const tel = loja.tel || 'Telefone não informado';
-
-      lojaAtual = { id: id, nome: nome, end: end, tel: tel };
-
-      document.getElementById('res-id').textContent = 'ID: ' + id + ' • ' + MenorDist.toFixed(1) + ' km de você';
-      document.getElementById('res-name').textContent = nome;
-      document.getElementById('res-addr').textContent = end;
-      document.getElementById('res-tel').textContent = tel;
-
-      const query = encodeURIComponent(end);
-      document.getElementById('btn-maps').href = 'https://www.google.com/maps/search/?api=1&query=' + query;
-      document.getElementById('btn-waze').href = 'https://waze.com/ul?q=' + query + '&navigate=yes';
-
-      resetCopyBtns();
-      document.getElementById('id-input').value = '';
-      document.getElementById('screen-result').classList.add('active');
-    }
-
-    function obterLocalizacao() {
-      const cache = obterPosicaoCache();
-      if (cache) {
-        processarPosicao(cache.lat, cache.lng);
-        return;
-      }
-
-      if ('geolocation' in navigator) {
-        navigator.geolocation.getCurrentPosition(
-          function (pos) {
-            const userLat = pos.coords.latitude;
-            const userLng = pos.coords.longitude;
-            salvarPosicaoCache({ lat: userLat, lng: userLng });
-            processarPosicao(userLat, userLng);
-          },
-          function (erro) {
-            console.error('Erro', erro.message);
-            const err = document.getElementById('error-msg');
-            err.textContent = '📍 Não conseguimos sua localização. Busque pelo ID ou endereço da loja abaixo.';
-            err.style.display = 'block';
-          },
-          {
-            maximumAge: CACHE_VALIDADE,
-            timeout: 8000
-          }
-        );
-      } else {
-        alert('seu navegador não suporta geolocalização.');
-      }
-    }
-    
-    function calculaDist(lat1, lon1, lat2, lon2) {
-      const R = 6371; // Raio da Terra em km
-      const dLat = (lat2 - lat1) * Math.PI / 180;
-      const dLon = (lon2 - lon1) * Math.PI / 180;
-      const a =
-        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-        Math.sin(dLon / 2) * Math.sin(dLon / 2);
-      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      return R * c; // Devolve a distância em km
-    }
-
-    let lojas = {};
-    let lojasCarregadas = false;
-    let lojaAtual = null;
-
-    fetch('lojas.json')
-      .then(function (response) {
-        if (!response.ok) {
-          throw new Error('HTTP ' + response.status);
-        }
-        return response.json();
-      })
-      .then(function (data) {
-        if (!data || typeof data !== 'object') {
-          throw new Error('Formato de dados inválido');
-        }
-        lojas = data;
-        lojasCarregadas = true;
-        document.getElementById('loading-msg').style.display = 'none';
-      })
-      .catch(function (error) {
-        console.error('Erro ao carregar lojas.json:', error);
-        document.getElementById('loading-msg').style.display = 'none';
-        const err = document.getElementById('error-msg');
-        err.textContent = '⚠️ Não foi possível carregar os dados das lojas. Verifique sua conexão e recarregue a página.';
-        err.style.display = 'block';
-      });
-    function normalizar(texto) {
-      return texto
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase()
-        .replace(/[^a-z0-9]/g, "");
-
-    }
-
-    function buscar() {
-      const cidadeSelect = document.getElementById('cidade-select');
-      const idInput = document.getElementById('id-input').value.trim();
-      const err = document.getElementById('error-msg');
-      err.style.display = 'none';
-
-      //limpeza de tela
-      document.getElementById('screen-result').classList.remove('active');
-      document.getElementById('screen-multiple-results').classList.remove('active');
-
-      if (!lojasCarregadas) {
-        err.textContent = '⏳ Os dados ainda estão carregando, aguarde um instante e tente de novo.';
-        err.style.display = 'block';
-        return;
-      }
-
-      if (!idInput) {
-        err.textContent = '✏️ Digite o ID ou endereço da loja antes de buscar.';
-        err.style.display = 'block';
-        return;
-      }
-      const cidadeInput = cidadeSelect.value;
-      let resultados = [];
-
-      if (/^\d+$/.test(idInput)) {
-        const id = idInput.replace(/^0+/, '') || idInput;
-
-        const loja =
-          lojas[cidadeInput] &&
-          lojas[cidadeInput][id];
-        if (loja) {
-          resultados.push({
-            id: id,
-            loja: loja
-          });
-        }
-      }
-      else {
-        const busca = normalizar(idInput);
-
-        const lojasCidade = lojas[cidadeInput];
-
-
-        if (lojasCidade) {
-
-          for (const chave in lojasCidade) {
-
-            const lojaEncontrada = lojasCidade[chave];
-
-            const achouEnd = lojaEncontrada.end && normalizar(lojaEncontrada.end).includes(busca);
-            const achouBairro = lojaEncontrada.nome && normalizar(lojaEncontrada.nome).includes(busca)
-            if (
-              achouBairro || achouEnd
-            ) {
-
-              resultados.push({
-                id: chave,
-                loja: lojaEncontrada
-              });
-            }
-          }
-        }
-
-      }
-
-      if (resultados.length === 0) {
-        err.textContent = '❌ Loja não encontrada. Verifique a cidade, o ID ou endereço e tente novamente.';
-        err.style.display = 'block';
-        return;
-      }
-      if (resultados.length === 1) {
-        const id = resultados[0].id;
-        const loja = resultados[0].loja;
-
-        const nome = loja.nome || 'Nome não informado';
-        const end = loja.end || 'Endereço não informado';
-        const tel = loja.tel || 'Telefone não informado';
-
-        lojaAtual = {
-          id: id,
-          nome: nome,
-          end: end,
-          tel: tel
-        };
-
-        document.getElementById('res-id').textContent = 'ID: ' + id;
-        document.getElementById('res-name').textContent = nome;
-        document.getElementById('res-addr').textContent = end;
-        document.getElementById('res-tel').textContent = tel;
-
-        const query = encodeURIComponent(end);
-
-        document.getElementById('btn-maps').href =
-          'https://www.google.com/maps/search/?api=1&query=' + query;
-
-        document.getElementById('btn-waze').href =
-          'https://waze.com/ul?q=' + query + '&navigate=yes';
-
-        resetCopyBtns();
-
-        document.getElementById('id-input').value = '';
-
-        document
-          .getElementById('screen-result')
-          .classList
-          .add('active');
-        return;
-      }
-
-      if (resultados.length > 1) {
-        mostrarResultados(resultados);
-        return;
-      }
-    }
-
-    function mostrarResultados(resultados) {
-
-      const container =
-        document.getElementById('resultados-container');
-
-      container.innerHTML = '';
-
-      resultados.forEach(function (resultado) {
-
-        const id = resultado.id;
-        const loja = resultado.loja;
-
-        const nome = loja.nome || 'Nome não informado';
-        const end = loja.end || 'Endereço não informado';
-        const tel = loja.tel || 'Telefone não informado';
-
-        const card = document.createElement('div');
-
-        card.className = 'resultado-busca';
-        const query = encodeURIComponent(end);
-        const mapsUrl = 'https://www.google.com/maps/search/?api=1&query=' + query;
-        const wazeUrl = 'https://waze.com/ul?q=' + query + '&navigate=yes';
-        card.innerHTML = `
-          <div class="store-card" data-end="${end}" data-tel="${tel}">
-            <p class="store-id">ID: ${id}</p>
-            <p class="store-name">${nome}</p>
-
-            <div class="info-row">
-              <span class="info-icon">📍</span>
-              <span class="info-text">${end}</span>
-              <button class="copy-btn" data-copy="end" type="button">copiar</button>
+        <section class="search-panel" aria-label="Pesquisa de lojas">
+          <div class="filter-grid">
+            <div class="filter-field">
+              <label class="field-label" for="state-select">Estado</label>
+              <vaadin-select id="state-select" theme="outlined"></vaadin-select>
             </div>
-
-            <div class="info-row">
-              <span class="info-icon">📞</span>
-              <span class="info-text">${tel}</span>
-              <button class="copy-btn" data-copy="tel" type="button">copiar</button>
+            <div class="filter-field">
+              <label class="field-label" for="city-select">Cidade</label>
+              <vaadin-combo-box id="city-select" theme="outlined" autoselect placeholder="Digite para filtrar"></vaadin-combo-box>
             </div>
-
-            <hr class="divider">
-
-            <a class="nav-btn nav-maps" href="${mapsUrl}" target="_blank" rel="noopener">
-          🗺️ Abrir no Google Maps
-            </a>
-            <a class="nav-btn nav-waze" href="${wazeUrl}" target="_blank" rel="noopener">
-          🚗 Abrir no Waze
-            </a>
           </div>
-        `;
-        container.appendChild(card);
-      });
-      container.addEventListener('click', function(e){
-        const btn = e.target.closest('.copy-btn');
-        if(!btn) return;
-          const card = btn.closest('.store-card');
-          const campo = btn.dataset.copy;
-          const valor = card.dataset[campo];
 
-          copiarTexto(valor).then(() => marcarCopiado(btn));
-      });
-      document.getElementById('screen-multiple-results').classList.add('active');
-    }
-    
-    function copiarTexto(texto) {
-      // Tenta a API moderna de clipboard primeiro
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        return navigator.clipboard.writeText(texto).then(() => true).catch(() => copiarFallback(texto));
-      }
-      return Promise.resolve(copiarFallback(texto));
-    }
+          <label class="field-label" for="store-query">Identificador, bairro ou endereço</label>
+          <vaadin-text-field id="store-query" theme="outlined" placeholder="Ex.: 129 ou Cristal" clear-button-visible></vaadin-text-field>
 
-    function copiarFallback(texto) {
-      // Fallback para navegadores/contextos onde a Clipboard API falha
-      try {
-        const textarea = document.createElement('textarea');
-        textarea.value = texto;
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.appendChild(textarea);
-        textarea.focus();
-        textarea.select();
-        const ok = document.execCommand('copy');
-        document.body.removeChild(textarea);
-        return ok;
-      } catch (e) {
-        return false;
-      }
-    }
+          <div class="actions">
+            <vaadin-button id="search-button" theme="primary">
+              <span slot="prefix" aria-hidden="true">⌕</span>
+              Buscar loja
+            </vaadin-button>
+            <vaadin-button id="nearby-button" theme="tertiary">
+              <span slot="prefix" aria-hidden="true">⌖</span>
+              Mais próxima
+            </vaadin-button>
+          </div>
+          <p id="status" class="status" role="status" aria-live="polite">Carregando dados das lojas…</p>
+        </section>
 
-    function marcarCopiado(btn) {
-      const textoOriginal = 'copiar';
-      btn.classList.add('copied');
-      btn.textContent = '✓ copiado';
-      setTimeout(() => {
-        btn.classList.remove('copied');
-        btn.textContent = textoOriginal;
-      }, 2000);
-    }
+        <section id="results" class="results" aria-live="polite"></section>
 
-    document.getElementById('copy-addr-btn').addEventListener('click', function () {
-      if (!lojaAtual) return;
-      copiarTexto(lojaAtual.end).then(() => marcarCopiado(this));
-    });
+        <section class="feedback-section" aria-labelledby="feedback-title">
+          <details class="feedback-panel">
+            <summary id="feedback-title">Enviar feedback</summary>
+            <div class="feedback-content">
+              <p class="feedback-intro">Encontrou um problema ou uma informação incorreta? Conte para nós.</p>
+              <form id="feedback-form">
+                <label class="feedback-label" for="feedback-type">Tipo de feedback</label>
+                <select id="feedback-type" name="tipo" required>
+                  <option value="">Selecione uma opção</option>
+                  <option value="Informação incorreta">Informação incorreta</option>
+                  <option value="Problema no app">Problema no app</option>
+                  <option value="Sugestão">Sugestão</option>
+                </select>
 
-    document.getElementById('copy-tel-btn').addEventListener('click', function () {
-      if (!lojaAtual) return;
-      copiarTexto(lojaAtual.tel).then(() => marcarCopiado(this));
-    });
+                <label class="feedback-label" for="feedback-store-id">ID da loja (opcional)</label>
+                <input id="feedback-store-id" name="id_loja" type="text" inputmode="numeric" maxlength="20" placeholder="Ex.: 1595" />
 
-    function resetCopyBtns() {
-      document.getElementById('copy-addr-btn').classList.remove('copied');
-      document.getElementById('copy-addr-btn').textContent = 'copiar';
-      document.getElementById('copy-tel-btn').classList.remove('copied');
-      document.getElementById('copy-tel-btn').textContent = 'copiar';
-    }
+                <label class="feedback-label" for="feedback-message">O que aconteceu?</label>
+                <textarea id="feedback-message" name="mensagem" rows="4" minlength="10" maxlength="3000" required placeholder="Descreva o problema ou a correção sugerida"></textarea>
 
-    document.getElementById('id-input').addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') buscar();
-    });
+                <label class="feedback-label" for="feedback-email">Seu e-mail (opcional)</label>
+                <input id="feedback-email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="Para podermos responder" />
 
+                <label class="feedback-honeypot" aria-hidden="true">
+                  Não preencher
+                  <input name="_gotcha" type="text" tabindex="-1" autocomplete="off" />
+                </label>
 
-  </script>
+                <p id="feedback-hint" class="feedback-hint"></p>
+                <button id="feedback-submit" class="feedback-submit" type="submit">Enviar feedback</button>
+                <p id="feedback-status" class="feedback-status" role="status" aria-live="polite"></p>
+              </form>
+            </div>
+          </details>
+        </section>
 
-</body>
-
+        <footer class="footer">
+          Ferramenta não oficial, para uso não comercial. Sem vínculo com as Farmácias São João.
+          <br />Coordenadas do localizador oficial e dados do <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>.
+        </footer>
+      </main>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
 </html>

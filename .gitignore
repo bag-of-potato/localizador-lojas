@@ -1,0 +1,17 @@
+# Dependências e arquivos gerados pelo Vite
+/node_modules/
+/dist/
+/.vite/
+*.tsbuildinfo
+
+# Configurações locais; mantenha apenas o exemplo versionado
+.env
+.env.*
+!.env.example
+
+# Scripts, candidatos e backups temporários da revisão de dados
+/work/
+
+# Arquivos de revisão antigos no clone do projeto
+/LEIA-ME-revisao-manual.md
+/lojas-antigo.json
