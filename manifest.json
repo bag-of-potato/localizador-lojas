@@ -1,14 +1,15 @@
-{"name": "Localizador de Lojas",
-"short_name": "LOC FSJ",
-"icons": [
-    {"src": "assets/icon-192.png",
-     "sizes": "192x192", "type": "image/png"},
-    {"src": "assets/icon-512.png",
-     "sizes": "512x512", "type": "image/png"}
-],
-"theme_color": "#1a5bbf",
-"background_color": "#1a5bbf",
-"display": "standalone",
-"start_url": "/localizador-lojas/index.html",
-"scope": "/localizador-lojas/"
+{
+  "name": "Localizador de Lojas",
+  "short_name": "LOC FSJ",
+  "description": "Localizador de filiais por identificador, endereço e proximidade.",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ],
+  "theme_color": "#1769aa",
+  "background_color": "#f4f6f8",
+  "display": "standalone",
+  "start_url": "/localizador-lojas/",
+  "scope": "/localizador-lojas/"
 }
